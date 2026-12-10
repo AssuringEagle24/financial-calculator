@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Финансовый калькулятор: кредиты и вклады</title>
 <meta name="description" content="Калькулятор кредита и вклада: переплата, доход, сравнение предложений. Расчет носит информационно-моделирующий характер.">
-<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=0Je9dXniaZjt0fcpkRN8-x9bxLWtKfhtg5vH2WEDx5DCHF9VREsQd5aWrTm4QraEMyZV9xjstHZ602-ORFesekI_nb3-jjTiuBshpqYZ7i1WXjhUUgc85_27AJigJ98UsCWVEfWuzjNrgv3GUFvoxA" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://gc.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9hcmVuYS5haS9hcGkvY2hhdC93b3Jrc3BhY2UvY2FzL3VzZXIvXzZ2ZU1Sa0lNVElLd0owZWdBRWx5OGRFRjk5d19DcGU1Z2UyR3ppREM5VQ"/><style>
+<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=lrHowI7hN6_hDHbe_POubvPq-vLdSWMM3MZljp3Sn4JAddq1KFLAVYzP5YlqUwRYzihcWGoJB2Dkg_2HBk9T1VRKb7ga2p8v3uY1q5wodoETCbc7qraPCCGlNQH3YhfZT8Wvf9AimCAAtiXzUqRyRg" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://gc.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9hcmVuYS5haS9hcGkvY2hhdC93b3Jrc3BhY2UvY2FzL3VzZXIvY3ZxUzNIa05QTUI0MXhTZXVKanhDa0sySnQxdzlfejRERmQ5bjhucjlwSQ"/><style>
   :root{
     --bg:#f4f6f8;
     --card:#ffffff;
@@ -40,6 +40,25 @@
   }
   button{font:inherit;cursor:pointer}
   input{font:inherit}
+
+  /* ---------- Background decor (subtle currency symbols on the sides) ---------- */
+  .bg-decor{position:fixed;inset:0;z-index:0;pointer-events:none;user-select:none;overflow:hidden}
+  .bg-decor .decor-item{position:absolute;font-weight:800;line-height:1;color:#0f2a44;opacity:.05;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  .bg-decor .d1{left:1.5%;top:16%;font-size:230px;transform:rotate(-14deg)}
+  .bg-decor .d2{left:4%;top:50%;font-size:180px;transform:rotate(10deg);opacity:.04}
+  .bg-decor .d3{left:.5%;top:76%;font-size:200px;transform:rotate(-8deg)}
+  .bg-decor .d4{right:1.5%;top:22%;font-size:215px;transform:rotate(12deg)}
+  .bg-decor .d5{right:4.5%;top:56%;font-size:175px;transform:rotate(-10deg);opacity:.04}
+  .bg-decor .d6{right:1%;top:80%;font-size:195px;transform:rotate(8deg)}
+  .topbar,.container,footer{position:relative;z-index:1}
+  @media (max-width:1100px){
+    .bg-decor .d1,.bg-decor .d4{font-size:170px}
+    .bg-decor .d2,.bg-decor .d5{font-size:140px}
+    .bg-decor .d3,.bg-decor .d6{font-size:150px}
+  }
+  @media (max-width:880px){
+    .bg-decor{display:none}
+  }
 
   /* ---------- Header ---------- */
   .topbar{background:var(--card);border-bottom:1px solid var(--line);position:relative}
@@ -209,6 +228,23 @@
   .btn-pdf:hover{background:var(--navy);color:#fff;transform:translateY(-1px);box-shadow:0 8px 18px rgba(15,42,68,.22)}
   .pdf-hint{font-size:12px;color:var(--muted-2);line-height:1.4}
   #print-area{display:none}
+  .pdf-report{width:760px;background:#fff;color:#14202e;padding:28px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  .pdf-report h1{font-size:20px;margin:0 0 4px;text-align:center}
+  .pdf-report .pdf-sub{text-align:center;color:#64748b;font-size:12px;margin:0}
+  .pdf-report hr{border:0;border-top:2px solid #0f766e;margin:12px 0 18px}
+  .pdf-report h2{font-size:14px;margin:18px 0 8px;color:#0f2a44}
+  .pdf-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+  .pdf-table td,.pdf-table th{border:1px solid #e2e8f0;padding:8px 10px;vertical-align:top}
+  .pdf-table th{background:#0f2a44;color:#fff;text-align:left;font-size:12px}
+  .pdf-table .pdf-label{color:#475569;width:55%}
+  .pdf-table .pdf-value{text-align:right;font-weight:700;color:#0f2a44}
+  .pdf-table tr.pdf-hero td{background:#0f2a44;color:#fff;border-color:#0f2a44}
+  .pdf-table tr.pdf-accent td{background:#ecfdf5}
+  .pdf-note p{font-size:13px;margin:0 0 8px}
+  .pdf-note ul{margin:6px 0;padding-left:18px;font-size:13px}
+  .pdf-note li{margin-bottom:4px}
+  .pdf-disclaimer{font-size:11px;color:#64748b;border-top:1px solid #e2e8f0;padding-top:10px;margin-top:18px;line-height:1.5}
+  #print-area .pdf-report{width:auto;padding:0}
 
   @media print{
     @page{size:A4;margin:14mm}
@@ -254,6 +290,15 @@
 </style>
 </head>
 <body>
+
+<div class="bg-decor" aria-hidden="true">
+  <span class="decor-item d1">$</span>
+  <span class="decor-item d2">€</span>
+  <span class="decor-item d3">₿</span>
+  <span class="decor-item d4">₽</span>
+  <span class="decor-item d5">$</span>
+  <span class="decor-item d6">€</span>
+</div>
 
 <header class="topbar">
   <div class="topbar-inner">
@@ -386,7 +431,7 @@
           <div class="metrics" id="loan-metrics"></div>
           <div class="pdf-actions">
             <button type="button" class="btn-pdf" data-print="loan">↓ Сохранить в PDF</button>
-            <span class="pdf-hint">Откроется окно печати — выберите «Сохранить как PDF»</span>
+            <span class="pdf-hint">Файл PDF скачается сразу</span>
           </div>
         </div>
 
@@ -508,7 +553,7 @@
           <div class="metrics" id="dep-metrics"></div>
           <div class="pdf-actions">
             <button type="button" class="btn-pdf" data-print="deposit">↓ Сохранить в PDF</button>
-            <span class="pdf-hint">Откроется окно печати — выберите «Сохранить как PDF»</span>
+            <span class="pdf-hint">Файл PDF скачается сразу</span>
           </div>
         </div>
 
@@ -556,7 +601,7 @@
           </div>
           <div class="pdf-actions">
             <button type="button" class="btn-pdf" data-print="compare-loans">↓ Сохранить в PDF</button>
-            <span class="pdf-hint">Откроется окно печати — выберите «Сохранить как PDF»</span>
+            <span class="pdf-hint">Файл PDF скачается сразу</span>
           </div>
         </div>
 
@@ -604,7 +649,7 @@
           </div>
           <div class="pdf-actions">
             <button type="button" class="btn-pdf" data-print="compare-deposits">↓ Сохранить в PDF</button>
-            <span class="pdf-hint">Откроется окно печати — выберите «Сохранить как PDF»</span>
+            <span class="pdf-hint">Файл PDF скачается сразу</span>
           </div>
         </div>
 
@@ -1300,16 +1345,62 @@
   });
 
 
-  /* ================= PDF export (print -> Save as PDF) ================= */
-  function cloneForPrint(sourceId){
-    var src = $(sourceId);
-    if(!src) return "";
-    var clone = src.cloneNode(true);
-    clone.hidden = false;
-    clone.querySelectorAll(".pdf-actions").forEach(function(n){ n.remove(); });
+  /* ================= PDF export: direct download (jsPDF + html2canvas) ================= */
+  function pdfFilename(base){
+    var d = new Date();
+    function pad(n){ return (n < 10 ? "0" : "") + n; }
+    return base + "_" + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + "_" + pad(d.getHours()) + pad(d.getMinutes()) + ".pdf";
+  }
+  function loadScript(src){
+    return new Promise(function(resolve, reject){
+      var s = document.createElement("script");
+      s.src = src; s.async = true;
+      s.onload = resolve;
+      s.onerror = function(){ reject(new Error("load failed: " + src)); };
+      document.head.appendChild(s);
+    });
+  }
+  function metricsTableHTML(metricsRootId){
+    var root = $(metricsRootId);
+    if(!root) return "";
+    var rows = "";
+    root.querySelectorAll(".metric").forEach(function(m){
+      var label = m.querySelector(".m-label") ? m.querySelector(".m-label").textContent : "";
+      var value = m.querySelector(".m-value") ? m.querySelector(".m-value").textContent : "";
+      if(m.classList.contains("hero")){
+        rows += '<tr class="pdf-hero"><td colspan="2"><div style="font-size:11px;color:#a8c0d8;font-weight:700;text-transform:uppercase;letter-spacing:.05em">' + esc(label) + '</div><div style="font-size:20px;font-weight:800;color:#fff;margin-top:2px">' + esc(value) + '</div></td></tr>';
+      } else if(m.classList.contains("accent")){
+        rows += '<tr class="pdf-accent"><td class="pdf-label">' + esc(label) + '</td><td class="pdf-value">' + esc(value) + '</td></tr>';
+      } else {
+        rows += '<tr><td class="pdf-label">' + esc(label) + '</td><td class="pdf-value">' + esc(value) + '</td></tr>';
+      }
+    });
+    return '<table class="pdf-table">' + rows + '</table>';
+  }
+  function verdictTableHTML(verdictId){
+    var root = $(verdictId);
+    if(!root) return "";
+    var cells = "";
+    root.querySelectorAll(".verdict").forEach(function(v){
+      var label = v.querySelector(".v-label") ? v.querySelector(".v-label").textContent : "";
+      var name = v.querySelector(".v-name") ? v.querySelector(".v-name").textContent : "";
+      var sub = v.querySelector(".v-sub") ? v.querySelector(".v-sub").textContent : "";
+      var bg = "";
+      if(v.classList.contains("best")) bg = "background:#ecfdf5;";
+      else if(v.classList.contains("worst")) bg = "background:#fef2f2;";
+      else if(v.classList.contains("diff")) bg = "background:#0f2a44;color:#fff;";
+      cells += '<td style="' + bg + '"><div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#64748b">' + esc(label) + '</div><div style="font-weight:800;font-size:14px;margin:3px 0">' + esc(name) + '</div><div style="font-size:12px;color:#64748b">' + esc(sub) + '</div></td>';
+    });
+    return '<table class="pdf-table"><tr>' + cells + '</tr></table>';
+  }
+  function summaryTableHTML(resultId){
+    var tbl = document.querySelector("#" + resultId + " table");
+    if(!tbl) return "";
+    var clone = tbl.cloneNode(true);
+    clone.className = "pdf-table";
     return clone.outerHTML;
   }
-  function printReport(kind){
+  function buildPdfReport(kind){
     var titles = {
       "loan": "Сценарий 1: Расчет кредита",
       "deposit": "Сценарий 2: Расчет вклада",
@@ -1317,32 +1408,91 @@
       "compare-deposits": "Сценарий 4: Сравнение вкладов"
     };
     var dateStr = new Date().toLocaleString("ru-RU");
-    var html = '<div class="print-head"><h1>Финансовый калькулятор (модель)</h1>'
-      + '<p class="print-sub">' + (titles[kind] || "Результат расчета") + ' \u00B7 Сформировано: ' + dateStr + '</p><hr></div>';
+    var html = '<h1>Финансовый калькулятор (модель)</h1>'
+      + '<p class="pdf-sub">' + (titles[kind] || "Результат расчета") + ' · Сформировано: ' + dateStr + '</p><hr>';
     if(kind === "loan"){
-      html += cloneForPrint("loan-result");
-      if(!$("loan-note").hidden) html += cloneForPrint("loan-note");
+      var sub = $("loan-result-sub") ? $("loan-result-sub").textContent : "";
+      if(sub) html += '<p style="font-size:13px;color:#475569;margin:0 0 4px">' + esc(sub) + '</p>';
+      html += '<h2>Результаты расчёта</h2>' + metricsTableHTML("loan-metrics");
+      if(!$("loan-note").hidden){
+        html += '<h2>Аналитическая заметка</h2><div class="pdf-note">' + $("loan-note-body").innerHTML + '</div>';
+      }
     } else if(kind === "deposit"){
-      html += cloneForPrint("dep-result");
-      if(!$("dep-note").hidden) html += cloneForPrint("dep-note");
+      var sub2 = $("dep-result-sub") ? $("dep-result-sub").textContent : "";
+      if(sub2) html += '<p style="font-size:13px;color:#475569;margin:0 0 4px">' + esc(sub2) + '</p>';
+      if($("dep-warning").innerHTML) html += $("dep-warning").innerHTML;
+      html += '<h2>Результаты расчёта</h2>' + metricsTableHTML("dep-metrics");
+      if(!$("dep-note").hidden){
+        html += '<h2>Короткая справка по вкладу</h2><div class="pdf-note">' + $("dep-note-body").innerHTML + '</div>';
+      }
     } else if(kind === "compare-loans"){
-      html += cloneForPrint("compare-loan-result");
-      if(!$("compare-loan-note").hidden) html += cloneForPrint("compare-loan-note");
+      html += '<h2>Итоги сравнения кредитов</h2>' + verdictTableHTML("compare-loan-verdict") + summaryTableHTML("compare-loan-result");
+      if(!$("compare-loan-note").hidden){
+        html += '<h2>Короткая справка по сравнению кредитов</h2><div class="pdf-note">' + $("compare-loan-note-body").innerHTML + '</div>';
+      }
     } else if(kind === "compare-deposits"){
-      html += cloneForPrint("compare-deposit-result");
-      if(!$("compare-deposit-note").hidden) html += cloneForPrint("compare-deposit-note");
+      html += '<h2>Итоги сравнения вкладов</h2>' + verdictTableHTML("compare-deposit-verdict") + summaryTableHTML("compare-deposit-result");
+      if(!$("compare-deposit-note").hidden){
+        html += '<h2>Короткая справка по сравнению вкладов</h2><div class="pdf-note">' + $("compare-deposit-note-body").innerHTML + '</div>';
+      }
     }
-    html += '<div class="print-disclaimer">Дисклеймер: расчёт носит информационно-моделирующий характер и не является банковской офертой. Итоговые значения зависят от условий конкретного банка, способа начисления процентов и дополнительных комиссий.</div>';
-    var area = $("print-area");
-    area.innerHTML = html;
-    setTimeout(function(){ window.print(); }, 60);
+    html += '<div class="pdf-disclaimer">Дисклеймер: расчёт носит информационно-моделирующий характер и не является банковской офертой. Итоговые значения зависят от условий конкретного банка, способа начисления процентов и дополнительных комиссий.</div>';
+    return html;
+  }
+  async function downloadPdf(kind){
+    var btns = document.querySelectorAll('[data-print="' + kind + '"]');
+    var originalTexts = [];
+    btns.forEach(function(b){ originalTexts.push(b.textContent); b.disabled = true; b.textContent = "Генерирую PDF…"; });
+    try {
+      var holder = document.createElement("div");
+      holder.className = "pdf-report";
+      holder.innerHTML = buildPdfReport(kind);
+      holder.style.position = "absolute";
+      holder.style.left = "-10000px";
+      holder.style.top = "0";
+      document.body.appendChild(holder);
+      try {
+        if(!window.html2canvas){
+          await loadScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
+        }
+        if(!window.jspdf){
+          await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+        }
+        var canvas = await window.html2canvas(holder, {scale: 2, useCORS: true, backgroundColor: "#ffffff", logging: false});
+        var imgData = canvas.toDataURL("image/png");
+        var doc = new window.jspdf.jsPDF("p", "mm", "a4");
+        var pageW = 210, pageH = 297, margin = 10;
+        var imgW = pageW - margin * 2;
+        var imgH = canvas.height * imgW / canvas.width;
+        var usableH = pageH - margin * 2;
+        var heightLeft = imgH;
+        var y = margin;
+        doc.addImage(imgData, "PNG", margin, y, imgW, imgH);
+        heightLeft -= usableH;
+        while(heightLeft > 0){
+          y -= usableH;
+          doc.addPage();
+          doc.addImage(imgData, "PNG", margin, y, imgW, imgH);
+          heightLeft -= usableH;
+        }
+        doc.save(pdfFilename("result_" + kind));
+      } finally {
+        holder.remove();
+      }
+    } catch(err){
+      var area = $("print-area");
+      area.innerHTML = '<div class="pdf-report">' + buildPdfReport(kind) + '</div>';
+      setTimeout(function(){ window.print(); }, 60);
+    } finally {
+      btns.forEach(function(b, i){ b.disabled = false; b.textContent = originalTexts[i]; });
+    }
   }
   document.querySelectorAll("[data-print]").forEach(function(btn){
-    btn.addEventListener("click", function(){ printReport(btn.dataset.print); });
+    btn.addEventListener("click", function(){ downloadPdf(btn.dataset.print); });
   });
 
   updateLiveSummaries();
 })();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a67dabda1fa4ae3a',t:'MTc5NjkyMDYxNg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a67dabda1fa4ae3a',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a67dd5e9c81cae3a',t:'MTc5NjkyMjMzOA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a67dd5e9c81cae3a',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
