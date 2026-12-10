@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Финансовый калькулятор: кредиты и вклады</title>
 <meta name="description" content="Калькулятор кредита и вклада: переплата, доход, сравнение предложений. Расчет носит информационно-моделирующий характер.">
-<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=liFPnGaZa7uIvuR-31GpVPafxzrOrXuk0M6nZogECXxAj92S17_6xEZBJu8izetQAmFIR4x77eUrJ0iINI1HVHTY9Bw3C11y92d97aDXpe1XwGtsdgieUaHRmXUcHIqG1ZkBBz6J-gUM62ePAY4P0Q" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://gc.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9hcmVuYS5haS9hcGkvY2hhdC93b3Jrc3BhY2UvY2FzL3VzZXIvYldBWUowMlBocjctSjF4eHp4ekIxelFSVndCTkdNejBJbmlReUE3VkNoTQ"/><style>
+<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=0Je9dXniaZjt0fcpkRN8-x9bxLWtKfhtg5vH2WEDx5DCHF9VREsQd5aWrTm4QraEMyZV9xjstHZ602-ORFesekI_nb3-jjTiuBshpqYZ7i1WXjhUUgc85_27AJigJ98UsCWVEfWuzjNrgv3GUFvoxA" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://gc.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9hcmVuYS5haS9hcGkvY2hhdC93b3Jrc3BhY2UvY2FzL3VzZXIvXzZ2ZU1Sa0lNVElLd0owZWdBRWx5OGRFRjk5d19DcGU1Z2UyR3ppREM5VQ"/><style>
   :root{
     --bg:#f4f6f8;
     --card:#ffffff;
@@ -203,6 +203,39 @@
   footer{max-width:1120px;margin:26px auto 0;padding:16px 20px 26px;border-top:1px solid var(--line);color:#94a3b8;font-size:12px;line-height:1.6}
   footer p{margin:0;max-width:820px}
 
+  /* PDF export */
+  .pdf-actions{margin-top:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .btn-pdf{background:#fff;color:var(--navy);border:1px solid var(--navy);border-radius:10px;padding:10px 16px;font-weight:700;font-size:13.5px;transition:all .18s;display:inline-flex;align-items:center;gap:7px}
+  .btn-pdf:hover{background:var(--navy);color:#fff;transform:translateY(-1px);box-shadow:0 8px 18px rgba(15,42,68,.22)}
+  .pdf-hint{font-size:12px;color:var(--muted-2);line-height:1.4}
+  #print-area{display:none}
+
+  @media print{
+    @page{size:A4;margin:14mm}
+    body{background:#fff !important}
+    body > *:not(#print-area){display:none !important}
+    #print-area{display:block !important;color:#14202e}
+    #print-area .print-head{text-align:center;margin-bottom:14px}
+    #print-area .print-head h1{font-size:20px;margin:0 0 4px;letter-spacing:-.01em}
+    #print-area .print-sub{color:#64748b;font-size:12px;margin:0}
+    #print-area hr{border:0;border-top:2px solid #0f766e;margin:10px 0 16px}
+    #print-area .card{box-shadow:none;border:1px solid #e2e8f0;margin-bottom:14px;break-inside:avoid}
+    #print-area .metric,#print-area .verdict,#print-area .note-card,#print-area .table-wrap{break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    #print-area .metric.hero{background:#0f2a44 !important}
+    #print-area .metric.hero .m-label{color:#a8c0d8}
+    #print-area .metric.hero .m-value{color:#fff}
+    #print-area .metric.accent{background:#ecfdf5 !important}
+    #print-area .note-card.note-low{background:#f0fdf9 !important}
+    #print-area .note-card.note-mid{background:#fffbeb !important}
+    #print-area .note-card.note-high{background:#fef2f2 !important}
+    #print-area .verdict.best{background:#ecfdf5 !important}
+    #print-area .verdict.worst{background:#fef2f2 !important}
+    #print-area .verdict.diff{background:#0f2a44 !important}
+    #print-area .verdict.diff .v-name{color:#fff}
+    #print-area .verdict.diff .v-label,#print-area .verdict.diff .v-sub{color:#a8c0d8}
+    #print-area .print-disclaimer{font-size:11px;color:#64748b;border-top:1px solid #e2e8f0;padding-top:10px;margin-top:16px;line-height:1.5}
+  }
+
   @media (max-width:880px){
     .grid{grid-template-columns:1fr}
     .tabs{grid-template-columns:1fr 1fr}
@@ -351,6 +384,10 @@
           <h2>Результат расчёта</h2>
           <p class="card-sub" id="loan-result-sub"></p>
           <div class="metrics" id="loan-metrics"></div>
+          <div class="pdf-actions">
+            <button type="button" class="btn-pdf" data-print="loan">↓ Сохранить в PDF</button>
+            <span class="pdf-hint">Откроется окно печати — выберите «Сохранить как PDF»</span>
+          </div>
         </div>
 
         <div class="card note-card note-low" id="loan-note" hidden>
@@ -469,6 +506,15 @@
           <p class="card-sub" id="dep-result-sub"></p>
           <div id="dep-warning"></div>
           <div class="metrics" id="dep-metrics"></div>
+          <div class="pdf-actions">
+            <button type="button" class="btn-pdf" data-print="deposit">↓ Сохранить в PDF</button>
+            <span class="pdf-hint">Откроется окно печати — выберите «Сохранить как PDF»</span>
+          </div>
+        </div>
+
+        <div class="card note-card note-low" id="dep-note" hidden>
+          <h3><span class="dot"></span> Короткая справка по вкладу</h3>
+          <div id="dep-note-body"></div>
         </div>
       </div>
     </div>
@@ -508,6 +554,15 @@
               <tbody id="compare-loan-table"></tbody>
             </table>
           </div>
+          <div class="pdf-actions">
+            <button type="button" class="btn-pdf" data-print="compare-loans">↓ Сохранить в PDF</button>
+            <span class="pdf-hint">Откроется окно печати — выберите «Сохранить как PDF»</span>
+          </div>
+        </div>
+
+        <div class="card note-card note-low" id="compare-loan-note" hidden>
+          <h3><span class="dot"></span> Короткая справка по сравнению кредитов</h3>
+          <div id="compare-loan-note-body"></div>
         </div>
       </div>
     </div>
@@ -547,6 +602,15 @@
               <tbody id="compare-deposit-table"></tbody>
             </table>
           </div>
+          <div class="pdf-actions">
+            <button type="button" class="btn-pdf" data-print="compare-deposits">↓ Сохранить в PDF</button>
+            <span class="pdf-hint">Откроется окно печати — выберите «Сохранить как PDF»</span>
+          </div>
+        </div>
+
+        <div class="card note-card note-low" id="compare-deposit-note" hidden>
+          <h3><span class="dot"></span> Короткая справка по сравнению вкладов</h3>
+          <div id="compare-deposit-note-body"></div>
         </div>
       </div>
     </div>
@@ -557,6 +621,8 @@
 <footer>
   <p>Дисклеймер: расчёт носит информационно-моделирующий характер и не является банковской офертой. Итоговые значения зависят от условий конкретного банка, способа начисления процентов и дополнительных комиссий. Перед оформлением уточняйте полную стоимость кредита / условия вклада в банке.</p>
 </footer>
+
+<div id="print-area" aria-hidden="true"></div>
 
 <script>
 (function(){
@@ -992,6 +1058,26 @@
     html += metricHTML("Всего внесено средств (с учётом пополнений)", money(m.totalInvested), "large");
     html += metricHTML("Общая сумма пополнений", money(m.totalTopups));
     $("dep-metrics").innerHTML = html;
+
+    // Короткая справка по вкладу (как print_deposit_advice в financial_calculator_v2.py)
+    if(initial === 0 && topup === 0){
+      $("dep-note").hidden = true;
+    } else {
+      var yieldShare = m.totalInvested > 0 ? (m.profit / m.totalInvested) * 100 : 0;
+      var depLines = [];
+      depLines.push("За " + months + " мес. доход составил " + money(m.profit) + " (" + pct(yieldShare) + " к внесенным средствам), итоговая сумма — " + money(m.finalAmount) + ".");
+      if(topup > 0 && m.totalInvested > 0){
+        var topupsTotal = topup * months;
+        var topupShare = (topupsTotal / m.totalInvested) * 100;
+        depLines.push("Регулярные пополнения сформировали " + pct(topupShare) + " всех внесенных средств (" + money(topupsTotal) + ") и помогли нарастить базу начисления.");
+      }
+      if(capMode === "1") depLines.push("Проценты начисляются без капитализации, поэтому дополнительный прирост от сложных процентов отсутствует.");
+      else if(capMode === "2") depLines.push("Ежемесячная капитализация присоединяет проценты к остатку каждый месяц, усиливая эффект на дистанции.");
+      else depLines.push("Ежедневная капитализация чаще всего дает чуть более высокий итог за счет ежедневного начисления.");
+      if(new Set(monthlyRates).size > 1) depLines.push("Ставка по этапам менялась: основной прирост дохода формируется на этапах с более высокой ставкой и большим остатком.");
+      $("dep-note-body").innerHTML = "<p>" + esc(depLines[0]) + "</p>" + (depLines.length > 1 ? "<ul>" + depLines.slice(1).map(function(l){ return "<li>" + esc(l) + "</li>"; }).join("") + "</ul>" : "");
+      $("dep-note").hidden = false;
+    }
   }
   $("dep-calc").addEventListener("click",depositCalculate);
   $("dep-reset").addEventListener("click",function(){
@@ -999,7 +1085,7 @@
     setSeg("dep-cap","2"); setSeg("dep-rate-mode","1");
     $("dep-stages").innerHTML=""; addStageRow("6","8"); addStageRow("6","12");
     ["dep-initial","dep-term","dep-topup","dep-rate"].forEach(function(id){ clearError($(id)); });
-    $("dep-result").hidden=true; $("dep-empty").hidden=false; $("dep-warning").innerHTML="";
+    $("dep-result").hidden=true; $("dep-empty").hidden=false; $("dep-warning").innerHTML=""; $("dep-note").hidden=true;
     updateLiveSummaries();
   });
 
@@ -1125,13 +1211,25 @@
       var pay = o.scheme === "1" ? money(o.metrics.firstPayment) : money(o.metrics.firstPayment) + " → " + money(o.metrics.lastPayment);
       return '<tr class="'+cls+'"><td><strong>'+esc(o.name)+'</strong>'+pill+'</td><td>'+money(o.metrics.totalOverpayment)+'</td><td>'+money(o.metrics.totalPayout)+'</td><td>'+pay+'</td></tr>';
     }).join("");
+
+    // Короткая справка по сравнению кредитов (как print_compare_loans_advice в financial_calculator_v2.py)
+    var loanAdviceLines;
+    if(offers.length === 1 || diff === 0){
+      loanAdviceLines = ["Выбранные предложения дают одинаковую переплату; при выборе стоит сравнить платеж и условия."];
+    } else {
+      loanAdviceLines = ["Вариант «" + best.name + "» экономит " + money(diff) + " переплаты по сравнению с «" + worst.name + "» (итоговые выплаты: " + money(best.metrics.totalPayout) + " против " + money(worst.metrics.totalPayout) + ")."];
+      if(best.metrics.totalFees < worst.metrics.totalFees) loanAdviceLines.push("На разницу заметно повлияли более низкие комиссии у выгодного предложения.");
+      else loanAdviceLines.push("Выгода достигнута за счет сочетания ставки, срока, схемы платежа и комиссий.");
+    }
+    $("compare-loan-note-body").innerHTML = "<ul>" + loanAdviceLines.map(function(l){ return "<li>" + esc(l) + "</li>"; }).join("") + "</ul>";
+    $("compare-loan-note").hidden = false;
   });
   $("compare-loan-reset").addEventListener("click",function(){
     cmpLoan.listEl.innerHTML="";
     cmpLoan.addCard(); cmpLoan.addCard();
     var cards = cmpLoan.listEl.querySelectorAll(".variant-card");
     if(cards[1]){ cards[1].querySelector(".v-rate").value="14"; cards[1].querySelector(".v-onetime").value="5 000"; cards[1].querySelector(".v-monthly").value="299"; }
-    $("compare-loan-result").hidden=true; $("compare-loan-empty").hidden=false;
+    $("compare-loan-result").hidden=true; $("compare-loan-empty").hidden=false; $("compare-loan-note").hidden=true;
     updateLiveSummaries();
   });
 
@@ -1177,6 +1275,16 @@
       var pill = o===best ? ' <span class="pill best">лучший</span>' : (o===worst ? ' <span class="pill worst">худший</span>' : "");
       return '<tr class="'+cls+'"><td><strong>'+esc(o.name)+'</strong>'+pill+'</td><td>'+money(o.metrics.profit)+'</td><td>'+money(o.metrics.finalAmount)+'</td><td>'+money(o.metrics.totalInvested)+'</td></tr>';
     }).join("");
+
+    // Короткая справка по сравнению вкладов (как print_compare_deposits_advice в financial_calculator_v2.py)
+    var depAdviceLines2;
+    if(offers.length === 1 || diff === 0){
+      depAdviceLines2 = ["Сравниваемые вклады приносят одинаковый доход; обратите внимание на ликвидность и условия пополнения."];
+    } else {
+      depAdviceLines2 = ["Вклад «" + best.name + "» приносит на " + money(diff) + " больше чистого дохода, чем «" + worst.name + "» (итог: " + money(best.metrics.finalAmount) + " против " + money(worst.metrics.finalAmount) + ").", "На итоговый доход повлияли уровень ставок, режим капитализации и объем пополнений."];
+    }
+    $("compare-deposit-note-body").innerHTML = "<ul>" + depAdviceLines2.map(function(l){ return "<li>" + esc(l) + "</li>"; }).join("") + "</ul>";
+    $("compare-deposit-note").hidden = false;
   });
   $("compare-deposit-reset").addEventListener("click",function(){
     cmpDep.listEl.innerHTML="";
@@ -1187,12 +1295,54 @@
       var seg = cards[1].querySelector(".v-cap");
       seg.querySelectorAll(".seg-btn").forEach(function(b){ b.classList.toggle("active", b.dataset.value==="1"); });
     }
-    $("compare-deposit-result").hidden=true; $("compare-deposit-empty").hidden=false;
+    $("compare-deposit-result").hidden=true; $("compare-deposit-empty").hidden=false; $("compare-deposit-note").hidden=true;
     updateLiveSummaries();
+  });
+
+
+  /* ================= PDF export (print -> Save as PDF) ================= */
+  function cloneForPrint(sourceId){
+    var src = $(sourceId);
+    if(!src) return "";
+    var clone = src.cloneNode(true);
+    clone.hidden = false;
+    clone.querySelectorAll(".pdf-actions").forEach(function(n){ n.remove(); });
+    return clone.outerHTML;
+  }
+  function printReport(kind){
+    var titles = {
+      "loan": "Сценарий 1: Расчет кредита",
+      "deposit": "Сценарий 2: Расчет вклада",
+      "compare-loans": "Сценарий 3: Сравнение кредитов",
+      "compare-deposits": "Сценарий 4: Сравнение вкладов"
+    };
+    var dateStr = new Date().toLocaleString("ru-RU");
+    var html = '<div class="print-head"><h1>Финансовый калькулятор (модель)</h1>'
+      + '<p class="print-sub">' + (titles[kind] || "Результат расчета") + ' \u00B7 Сформировано: ' + dateStr + '</p><hr></div>';
+    if(kind === "loan"){
+      html += cloneForPrint("loan-result");
+      if(!$("loan-note").hidden) html += cloneForPrint("loan-note");
+    } else if(kind === "deposit"){
+      html += cloneForPrint("dep-result");
+      if(!$("dep-note").hidden) html += cloneForPrint("dep-note");
+    } else if(kind === "compare-loans"){
+      html += cloneForPrint("compare-loan-result");
+      if(!$("compare-loan-note").hidden) html += cloneForPrint("compare-loan-note");
+    } else if(kind === "compare-deposits"){
+      html += cloneForPrint("compare-deposit-result");
+      if(!$("compare-deposit-note").hidden) html += cloneForPrint("compare-deposit-note");
+    }
+    html += '<div class="print-disclaimer">Дисклеймер: расчёт носит информационно-моделирующий характер и не является банковской офертой. Итоговые значения зависят от условий конкретного банка, способа начисления процентов и дополнительных комиссий.</div>';
+    var area = $("print-area");
+    area.innerHTML = html;
+    setTimeout(function(){ window.print(); }, 60);
+  }
+  document.querySelectorAll("[data-print]").forEach(function(btn){
+    btn.addEventListener("click", function(){ printReport(btn.dataset.print); });
   });
 
   updateLiveSummaries();
 })();
 </script>
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a67dabda1fa4ae3a',t:'MTc5NjkyMDYxNg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a67dabda1fa4ae3a',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
