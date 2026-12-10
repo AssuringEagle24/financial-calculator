@@ -2,10 +2,10 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Финансовый калькулятор: кредиты и вклады</title>
 <meta name="description" content="Калькулятор кредита и вклада: переплата, доход, сравнение предложений. Расчет носит информационно-моделирующий характер.">
-<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=lrHowI7hN6_hDHbe_POubvPq-vLdSWMM3MZljp3Sn4JAddq1KFLAVYzP5YlqUwRYzihcWGoJB2Dkg_2HBk9T1VRKb7ga2p8v3uY1q5wodoETCbc7qraPCCGlNQH3YhfZT8Wvf9AimCAAtiXzUqRyRg" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://gc.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9hcmVuYS5haS9hcGkvY2hhdC93b3Jrc3BhY2UvY2FzL3VzZXIvY3ZxUzNIa05QTUI0MXhTZXVKanhDa0sySnQxdzlfejRERmQ5bjhucjlwSQ"/><style>
+<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=W5yzRqmK4oaOBWXdDNVhghq7IoQ4x2mDgQjPwBZCNXyrgFbD_Q5V8Wd6Xvq8YLLLLRoeG3C6A3vwOCMM_DH_G9uEDXWb51vMa-vOmXRZDZKXpPogcszrut3_rFF3fAIazXEETHYCsGZTOBcDDu4iOA" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://gc.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9hcmVuYS5haS9hcGkvY2hhdC93b3Jrc3BhY2UvY2FzL3VzZXIveGVQV21lNTdhYXFzMFFzdEFHTHhfc1dhTWc1V09uZm5SOGFZeHlUX2hlQQ"/><style>
   :root{
     --bg:#f4f6f8;
     --card:#ffffff;
@@ -29,7 +29,9 @@
     --shadow-lg:0 16px 40px rgba(15,42,68,.12);
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  button,input,select,textarea,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  button{-webkit-appearance:none;appearance:none}
   body{
     margin:0;
     font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
@@ -37,6 +39,7 @@
     color:var(--ink);
     line-height:1.5;
     -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
   }
   button{font:inherit;cursor:pointer}
   input{font:inherit}
@@ -58,6 +61,16 @@
   }
   @media (max-width:880px){
     .bg-decor{display:none}
+    /* iOS Safari: при font-size < 16px страница сама зумится при фокусе на поле */
+    input,select,textarea{font-size:16px !important}
+    .container{padding-left:14px;padding-right:14px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+    .card{padding:16px 14px}
+    .btn,.tab-btn,.chip,.seg-btn{min-height:42px}
+    .pdf-actions{position:sticky;bottom:0;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+  }
+  @media (max-width:420px){
+    .metric.hero .m-value{font-size:20px}
+    .tab-btn{padding:10px 6px 12px;font-size:13px}
   }
 
   /* ---------- Header ---------- */
@@ -1439,51 +1452,127 @@
     html += '<div class="pdf-disclaimer">Дисклеймер: расчёт носит информационно-моделирующий характер и не является банковской офертой. Итоговые значения зависят от условий конкретного банка, способа начисления процентов и дополнительных комиссий.</div>';
     return html;
   }
+  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+              (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+  /* Рендерим отчёт КУСКАМИ по одной странице А4.
+     Так Safari на iPhone не упирается в лимит размера холста (~16 Мпикс):
+     раньше одна гигантская картинка просто не создавалась, и кнопка «молчала». */
+  async function renderPdfPages(holder, doc, marginMm, pageWMm, pageHMm){
+    var holderW = Math.max(holder.scrollWidth, holder.offsetWidth) || 760;
+    var mmPerCss = pageWMm / holderW;              // сколько мм на 1 CSS-пиксель
+    var usableMm = pageHMm - marginMm * 2;
+    var usableCss = usableMm / mmPerCss;           // сколько CSS-пикселей влезает на страницу
+    var totalCss = Math.max(holder.scrollHeight, holder.offsetHeight);
+
+    // Ищем «безопасные» точки разрыва — границы блоков, чтобы не резать строку пополам
+    var bounds = [];
+    var box = holder.getBoundingClientRect();
+    holder.querySelectorAll("h1,h2,hr,p,table,li,.pdf-note,.pdf-disclaimer").forEach(function(el){
+      var r = el.getBoundingClientRect();
+      var b = Math.round(r.bottom - box.top);
+      if(b > 0 && b < totalCss) bounds.push(b);
+    });
+    bounds.sort(function(a, b){ return a - b; });
+
+    var tops = [0], pos = 0;
+    while(pos + usableCss < totalCss - 2){
+      var limit = pos + usableCss;
+      var best = null;
+      for(var i = 0; i < bounds.length; i++){
+        if(bounds[i] > pos + usableCss * 0.45 && bounds[i] <= limit) best = bounds[i];
+      }
+      if(best === null || best <= pos + 40) best = Math.round(limit);
+      tops.push(best);
+      pos = best;
+    }
+
+    var scale = isIOS ? 1.4 : 2;                   // на iOS ниже — меньше памяти
+    var pages = 0;
+    for(var pg = 0; pg < tops.length; pg++){
+      var top = tops[pg];
+      var next = (pg + 1 < tops.length) ? tops[pg + 1] : totalCss;
+      var hCss = Math.min(usableCss, next - top);
+      if(hCss < 6) continue;
+
+      var canvas = await window.html2canvas(holder, {
+        scale: scale,
+        backgroundColor: "#ffffff",
+        logging: false,
+        useCORS: true,
+        x: 0, y: top, width: holderW, height: hCss,
+        windowWidth: holderW
+      });
+      if(pg > 0) doc.addPage();
+      doc.addImage(canvas.toDataURL("image/jpeg", 0.92), "JPEG", marginMm, marginMm,
+                   pageWMm - marginMm * 2, hCss * mmPerCss);
+      canvas.width = canvas.height = 0;             // сразу освобождаем память
+      pages++;
+    }
+    return pages;
+  }
+
+  /* Запасной путь, если CDN недоступен или браузер всё же не дал собрать PDF:
+     открываем чистый отчёт в новой вкладке. На iPhone оттуда «Поделиться → Сохранить в Файлы». */
+  function openReportFallback(kind){
+    try{
+      var w = window.open("", "_blank");
+      if(!w) return false;
+      var css = "";
+      document.querySelectorAll("style").forEach(function(s){ css += s.textContent; });
+      w.document.write('<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">'
+        + '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        + '<title>' + esc((buildPdfReport.titles && buildPdfReport.titles[kind]) || "Отчёт") + '</title>'
+        + '<style>' + css + 'body{background:#fff;margin:0;padding:8px}'
+        + '.pdf-report{width:auto;max-width:760px;margin:0 auto;box-shadow:none}</style></head><body>'
+        + '<div class="pdf-report">' + buildPdfReport(kind) + '</div></body></html>');
+      w.document.close();
+      return true;
+    }catch(e){ return false; }
+  }
+
   async function downloadPdf(kind){
     var btns = document.querySelectorAll('[data-print="' + kind + '"]');
     var originalTexts = [];
     btns.forEach(function(b){ originalTexts.push(b.textContent); b.disabled = true; b.textContent = "Генерирую PDF…"; });
-    try {
-      var holder = document.createElement("div");
-      holder.className = "pdf-report";
-      holder.innerHTML = buildPdfReport(kind);
-      holder.style.position = "absolute";
-      holder.style.left = "-10000px";
-      holder.style.top = "0";
-      document.body.appendChild(holder);
-      try {
-        if(!window.html2canvas){
-          await loadScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
-        }
-        if(!window.jspdf){
-          await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
-        }
-        var canvas = await window.html2canvas(holder, {scale: 2, useCORS: true, backgroundColor: "#ffffff", logging: false});
-        var imgData = canvas.toDataURL("image/png");
-        var doc = new window.jspdf.jsPDF("p", "mm", "a4");
-        var pageW = 210, pageH = 297, margin = 10;
-        var imgW = pageW - margin * 2;
-        var imgH = canvas.height * imgW / canvas.width;
-        var usableH = pageH - margin * 2;
-        var heightLeft = imgH;
-        var y = margin;
-        doc.addImage(imgData, "PNG", margin, y, imgW, imgH);
-        heightLeft -= usableH;
-        while(heightLeft > 0){
-          y -= usableH;
-          doc.addPage();
-          doc.addImage(imgData, "PNG", margin, y, imgW, imgH);
-          heightLeft -= usableH;
-        }
-        doc.save(pdfFilename("result_" + kind));
-      } finally {
-        holder.remove();
+
+    var holder = document.createElement("div");
+    holder.className = "pdf-report";
+    holder.style.position = "absolute";
+    holder.style.left = "-10000px";
+    holder.style.top = "0";
+    holder.style.width = "760px";
+    holder.innerHTML = buildPdfReport(kind);
+    document.body.appendChild(holder);
+
+    try{
+      if(!window.html2canvas){
+        await loadScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
       }
-    } catch(err){
-      var area = $("print-area");
-      area.innerHTML = '<div class="pdf-report">' + buildPdfReport(kind) + '</div>';
-      setTimeout(function(){ window.print(); }, 60);
-    } finally {
+      if(!window.jspdf){
+        await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+      }
+      var doc = new window.jspdf.jsPDF("p", "mm", "a4");
+      var pages = await renderPdfPages(holder, doc, 10, 210, 297);
+      if(!pages) throw new Error("no pages");
+
+      var filename = pdfFilename("result_" + kind);
+      try{
+        doc.save(filename);
+      }catch(saveErr){
+        // Safari иногда блокирует программное скачивание — тогда открываем файл в новой вкладке
+        var blobUrl = doc.output("bloburl");
+        var w = window.open(blobUrl, "_blank");
+        if(!w) throw saveErr;
+      }
+    }catch(err){
+      console.error("PDF error:", err);
+      if(!openReportFallback(kind)){
+        alert("Не удалось собрать PDF: " + (err && err.message ? err.message : "браузер заблокировал действие") +
+              ".\nОткройте сайт заново и попробуйте ещё раз.");
+      }
+    }finally{
+      holder.remove();
       btns.forEach(function(b, i){ b.disabled = false; b.textContent = originalTexts[i]; });
     }
   }
@@ -1494,5 +1583,5 @@
   updateLiveSummaries();
 })();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a67dd5e9c81cae3a',t:'MTc5NjkyMjMzOA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a67dd5e9c81cae3a',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a67ec710cc6821bd',t:'MTc5NjkzMjIxNg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a67ec710cc6821bd',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
