@@ -815,25 +815,38 @@
   });
 
   /* ================= Core calculations (as in Python model) ================= */
-  function calculateLoanMetrics(principal, months, annualRate, oneTimeFee, monthlyFee, paymentType){
-    var monthlyRate = (annualRate/100)/12;
+  function calculateLoanMetrics(principal, months, monthlyRates, oneTimeFee, monthlyFee, paymentType){
     var totalFees = oneTimeFee + monthlyFee*months;
     var totalInterest, firstPayment, lastPayment;
     if(paymentType === "1"){
-      var basePayment;
-      if(monthlyRate === 0){ basePayment = principal/months; }
-      else {
-        var factor = Math.pow(1+monthlyRate, months);
-        basePayment = principal * (monthlyRate*factor)/(factor-1);
+      var remainingDebt = principal, basePayment = 0;
+      totalInterest = 0; firstPayment = 0; lastPayment = 0;
+      for(var i=0;i<months;i++){
+        var annualRate = monthlyRates[i] || 0;
+        var monthlyRate = (annualRate/100)/12;
+        var remainingMonths = months-i;
+        if(i===0 || monthlyRates[i] !== monthlyRates[i-1]){
+          if(monthlyRate===0) basePayment = remainingDebt/remainingMonths;
+          else {
+            var factor = Math.pow(1+monthlyRate,remainingMonths);
+            basePayment = remainingDebt*(monthlyRate*factor)/(factor-1);
+          }
+        }
+        var interestPart = remainingDebt*monthlyRate;
+        var principalPart = basePayment-interestPart;
+        if(i===months-1 || principalPart>remainingDebt){ principalPart=remainingDebt; basePayment=principalPart+interestPart; }
+        remainingDebt = Math.max(0,remainingDebt-principalPart);
+        var payment = basePayment+monthlyFee;
+        if(i===0) firstPayment=payment;
+        if(i===months-1) lastPayment=payment;
+        totalInterest += interestPart;
       }
-      totalInterest = basePayment*months - principal;
-      firstPayment = basePayment + monthlyFee;
-      lastPayment = basePayment + monthlyFee;
     } else {
       var principalPart = principal/months;
       totalInterest = 0; firstPayment = 0; lastPayment = 0;
       for(var i=0;i<months;i++){
         var remaining = principal - principalPart*i;
+        var monthlyRate = ((monthlyRates[i] || 0)/100)/12;
         var interestPart = remaining*monthlyRate;
         var payment = principalPart + interestPart + monthlyFee;
         if(i===0) firstPayment = payment;
@@ -991,7 +1004,7 @@
       $("loan-term").focus(); return;
     }
     var paymentType = segValue("loan-scheme");
-    var m = calculateLoanMetrics(principal,months,annualRate,oneTimeFee,monthlyFee,paymentType);
+    var m = calculateLoanMetrics(principal,months,buildMonthlyRates(months,"1",annualRate,[]),oneTimeFee,monthlyFee,paymentType);
     var schemeName = paymentType === "1" ? "Аннуитетный" : "Дифференцированный";
 
     $("loan-empty").hidden = true;
@@ -1234,7 +1247,7 @@
       var monthly = parseField(card.querySelector(".v-monthly"),{min:0,allowZero:true,label:"Ежемесячная комиссия"});
       if(principal===null||months===null||rate===null||oneTime===null||monthly===null){ ok=false; return; }
       var scheme = segIn(card,".v-scheme");
-      var m = calculateLoanMetrics(principal,months,rate,oneTime,monthly,scheme);
+      var m = calculateLoanMetrics(principal,months,buildMonthlyRates(months,"1",rate,[]),oneTime,monthly,scheme);
       offers.push({name:name,metrics:m,scheme:scheme});
     });
     if(!ok){ var fb=document.querySelector("#compare-loan-list input.invalid"); if(fb) fb.focus(); return; }
