@@ -367,7 +367,13 @@
         </div>
 
         <div class="field">
-          <label for="loan-rate">Годовая ставка</label>
+          <label>Годовая ставка</label>
+          <div class="segmented" id="loan-rate-mode">
+            <button type="button" class="seg-btn active" data-value="1">Единая ставка</button>
+            <button type="button" class="seg-btn" data-value="2">Несколько этапов</button>
+          </div>
+          <div id="loan-single-rate" style="margin-top:10px">
+          <label for="loan-rate">Ставка</label>
           <div class="field-input">
             <input type="text" id="loan-rate" inputmode="decimal" value="12" autocomplete="off">
             <span class="suffix">% годовых</span>
@@ -379,6 +385,12 @@
             <button type="button" class="chip" data-target="loan-rate" data-value="10">10%</button>
             <button type="button" class="chip" data-target="loan-rate" data-value="12">12%</button>
             <button type="button" class="chip" data-target="loan-rate" data-value="15">15%</button>
+          </div>
+          </div>
+          <div id="loan-stages-box" class="stages-box" hidden>
+            <div id="loan-stages"></div>
+            <button type="button" class="btn btn-ghost btn-block" id="loan-add-stage">+ Добавить период</button>
+            <p class="muted">Если срок периодов короче срока кредита, последняя ставка применяется к оставшимся месяцам.</p>
           </div>
         </div>
 
@@ -747,6 +759,8 @@
 
   /* Segmented controls + chips (delegated) */
   document.addEventListener("click",function(e){
+    var addStage = e.target.closest(".v-add-stage");
+    if(addStage){ addStageRow("", "", addStage.closest(".variant-card").querySelector(".v-stages")); return; }
     var chip = e.target.closest(".chip");
     if(chip){
       if(chip.dataset.termMonths){
@@ -764,6 +778,11 @@
     if(!btn) return;
     var container = btn.closest(".segmented");
     if(!container) return;
+    if(container.classList.contains("v-rate-mode")){
+      var variant = container.closest(".variant-card"), staged = btn.dataset.value === "2";
+      variant.querySelector(".v-rate-single").hidden = staged;
+      variant.querySelector(".v-stages-box").hidden = !staged;
+    }
     if(container.id === "loan-term-unit"){
       var termInput = $("loan-term");
       var raw = termInput.value.trim().replace(/[\s\u00A0]/g,"").replace(",",".");
@@ -784,6 +803,11 @@
       $("dep-single-rate").hidden = isStages;
       $("dep-stages-box").hidden = !isStages;
     }
+    if(container.id === "loan-rate-mode"){
+      var isLoanStages = btn.dataset.value === "2";
+      $("loan-single-rate").hidden = isLoanStages;
+      $("loan-stages-box").hidden = !isLoanStages;
+    }
     updateLiveSummaries();
   });
   function segValue(id){
@@ -800,6 +824,11 @@
       var isStages = String(value) === "2";
       $("dep-single-rate").hidden = isStages;
       $("dep-stages-box").hidden = !isStages;
+    }
+    if(id === "loan-rate-mode"){
+      var isLoanStages = String(value) === "2";
+      $("loan-single-rate").hidden = isLoanStages;
+      $("loan-stages-box").hidden = !isLoanStages;
     }
   }
 
@@ -989,10 +1018,9 @@
   function loanCalculate(){
     var principal = parseField($("loan-amount"),{min:0,allowZero:false,label:"Сумма кредита"});
     var termRaw = parseField($("loan-term"),{min:0,allowZero:false,label:"Срок"});
-    var annualRate = parseField($("loan-rate"),{min:0,allowZero:true,label:"Ставка"});
     var oneTimeFee = parseField($("loan-onetime"),{min:0,allowZero:true,label:"Разовая комиссия"});
     var monthlyFee = parseField($("loan-monthly"),{min:0,allowZero:true,label:"Ежемесячная комиссия"});
-    if(principal===null||termRaw===null||annualRate===null||oneTimeFee===null||monthlyFee===null){
+    if(principal===null||termRaw===null||oneTimeFee===null||monthlyFee===null){
       var firstBad = document.querySelector("#panel-loan input.invalid");
       if(firstBad) firstBad.focus();
       return;
@@ -1003,17 +1031,33 @@
       setError($("loan-term"),"Срок должен быть не меньше 1 месяца.");
       $("loan-term").focus(); return;
     }
+    var rateMode = segValue("loan-rate-mode"), monthlyRates;
+    if(rateMode === "1"){
+      var annualRate = parseField($("loan-rate"),{min:0,allowZero:true,label:"Ставка"});
+      if(annualRate===null){ $("loan-rate").focus(); return; }
+      monthlyRates = buildMonthlyRates(months,"1",annualRate,[]);
+    } else {
+      var loanSegments = [], loanRatesOk = true;
+      $("loan-stages").querySelectorAll(".stage-row").forEach(function(row){
+        var sm = parseField(row.querySelector(".stage-months"),{min:1,allowZero:false,integer:true,label:"Срок этапа"});
+        var sr = parseField(row.querySelector(".stage-rate"),{min:0,allowZero:true,label:"Ставка этапа"});
+        if(sm===null||sr===null) loanRatesOk=false; else loanSegments.push({months:sm,rate:sr});
+      });
+      if(!loanRatesOk){ var loanFb=document.querySelector("#loan-stages input.invalid"); if(loanFb) loanFb.focus(); return; }
+      monthlyRates = buildMonthlyRates(months,"2",0,loanSegments);
+    }
     var paymentType = segValue("loan-scheme");
-    var m = calculateLoanMetrics(principal,months,buildMonthlyRates(months,"1",annualRate,[]),oneTimeFee,monthlyFee,paymentType);
+    var m = calculateLoanMetrics(principal,months,monthlyRates,oneTimeFee,monthlyFee,paymentType);
     var schemeName = paymentType === "1" ? "Аннуитетный" : "Дифференцированный";
 
     $("loan-empty").hidden = true;
     showResult("loan-result");
     $("loan-note").hidden = false;
-    $("loan-result-sub").textContent = "Схема погашения: " + schemeName + " · срок " + months + " мес. · ставка " + annualRate + "%";
+    var isFloating = new Set(monthlyRates).size > 1;
+    $("loan-result-sub").textContent = "Схема погашения: " + schemeName + " · срок " + months + " мес. · " + (isFloating ? "ставка меняется по этапам" : "ставка " + monthlyRates[0] + "%");
 
     var html = "";
-    if(paymentType === "1"){
+    if(paymentType === "1" && !isFloating){
       html += metricHTML("Ежемесячный платёж (с учётом ежемесячной комиссии)", money(m.firstPayment), "hero wide");
     } else {
       html += metricHTML("Первый (максимальный) платёж", money(m.firstPayment), "hero");
@@ -1035,7 +1079,7 @@
     $("loan-note").className = "card note-card " + noteCls;
 
     var note = '<span class="tag '+tagCls+'">'+esc(tagText)+'</span>';
-    note += '<p>Переплата составила <strong>'+money(m.totalOverpayment)+'</strong> ('+pct(share)+' от суммы кредита за срок '+months+' мес. при ставке '+annualRate+'%).</p>';
+    note += '<p>Переплата составила <strong>'+money(m.totalOverpayment)+'</strong> ('+pct(share)+' от суммы кредита за срок '+months+' мес.'+(isFloating?' при меняющейся ставке':' при ставке '+monthlyRates[0]+'%')+').</p>';
     if(m.totalFees > 0){
       note += '<p>Доля комиссий и допрасходов в переплате: <strong>'+pct(feesShare)+'</strong> ('+money(m.totalFees)+').</p>';
     }
@@ -1051,6 +1095,7 @@
   $("loan-reset").addEventListener("click",function(){
     $("loan-amount").value="500 000"; $("loan-term").value="36"; $("loan-rate").value="12";
     $("loan-onetime").value="0"; $("loan-monthly").value="0";
+    setSeg("loan-rate-mode","1"); $("loan-stages").innerHTML=""; addStageRow("12","12","loan-stages");
     setSeg("loan-term-unit","months"); setSeg("loan-scheme","1");
     ["loan-amount","loan-term","loan-rate","loan-onetime","loan-monthly"].forEach(function(id){ clearError($(id)); });
     $("loan-result").hidden=true; $("loan-note").hidden=true; $("loan-empty").hidden=false;
@@ -1058,22 +1103,26 @@
   });
 
   /* ================= Scenario 2: Deposit ================= */
-  function addStageRow(monthsVal,rateVal){
+  function addStageRow(monthsVal,rateVal,targetId){
+    targetId = targetId || "dep-stages";
+    var target = typeof targetId === "string" ? $(targetId) : targetId;
     var row = document.createElement("div");
     row.className = "stage-row";
     row.innerHTML =
       '<div class="field"><label>Срок этапа (мес.)</label><input type="text" class="stage-months" inputmode="decimal" value="'+esc(monthsVal)+'"><p class="error-hint" hidden></p></div>'+
       '<div class="field"><label>Ставка</label><div class="field-input"><input type="text" class="stage-rate" inputmode="decimal" value="'+esc(rateVal)+'"><span class="suffix">%</span></div><p class="error-hint" hidden></p></div>'+
       '<button type="button" class="icon-btn stage-remove" title="Удалить период" aria-label="Удалить период">×</button>';
-    $("dep-stages").appendChild(row);
+    target.appendChild(row);
     row.querySelector(".stage-remove").addEventListener("click",function(){
-      if($("dep-stages").children.length <= 1) return;
+      if(target.children.length <= 1) return;
       row.remove(); updateLiveSummaries();
     });
   }
   addStageRow("6","8");
   addStageRow("6","12");
   $("dep-add-stage").addEventListener("click",function(){ addStageRow("",""); });
+  addStageRow("12","12","loan-stages");
+  $("loan-add-stage").addEventListener("click",function(){ addStageRow("", "", "loan-stages"); });
 
   function depositCalculate(){
     var initial = parseField($("dep-initial"),{min:0,allowZero:true,label:"Начальная сумма"});
@@ -1148,7 +1197,7 @@
   });
 
   /* ================= Compare: shared variant builders ================= */
-  var MAX_VARIANTS = 6, MIN_VARIANTS = 2;
+  var MAX_VARIANTS = 6, MIN_VARIANTS = 1;
 
   function loanVariantHTML(){
     return ''+
@@ -1161,7 +1210,7 @@
       '<div class="field"><label>Сумма кредита</label><div class="field-input"><input type="text" class="v-amount" inputmode="decimal" value="500 000"><span class="suffix">₽</span></div><p class="error-hint" hidden></p></div>'+
       '<div class="field"><label>Срок (мес.)</label><input type="text" class="v-term" inputmode="decimal" value="36"><p class="error-hint" hidden></p></div>'+
     '</div>'+
-    '<div class="field"><label>Годовая ставка</label><div class="field-input"><input type="text" class="v-rate" inputmode="decimal" value="12"><span class="suffix">% годовых</span></div><p class="error-hint" hidden></p></div>'+
+    '<div class="field"><label>Годовая ставка</label><div class="segmented small v-rate-mode"><button type="button" class="seg-btn active" data-value="1">Единая ставка</button><button type="button" class="seg-btn" data-value="2">По периодам</button></div><div class="v-rate-single" style="margin-top:8px"><div class="field-input"><input type="text" class="v-rate" inputmode="decimal" value="12"><span class="suffix">% годовых</span></div><p class="error-hint" hidden></p></div><div class="v-stages-box" hidden><div class="v-stages"></div><button type="button" class="btn btn-ghost btn-block v-add-stage">+ Добавить период</button></div></div>'+ 
     '<div class="field"><label>Схема погашения</label><div class="segmented small v-scheme"><button type="button" class="seg-btn active" data-value="1">Аннуитет</button><button type="button" class="seg-btn" data-value="2">Дифференцированный</button></div></div>'+
     '<div class="fields-2">'+
       '<div class="field"><label>Разовая комиссия</label><div class="field-input"><input type="text" class="v-onetime" inputmode="decimal" value="0"><span class="suffix">₽</span></div><p class="error-hint" hidden></p></div>'+
@@ -1179,7 +1228,7 @@
       '<div class="field"><label>Начальная сумма</label><div class="field-input"><input type="text" class="v-initial" inputmode="decimal" value="100 000"><span class="suffix">₽</span></div><p class="error-hint" hidden></p></div>'+
       '<div class="field"><label>Срок (мес.)</label><input type="text" class="v-term" inputmode="decimal" value="12"><p class="error-hint" hidden></p></div>'+
     '</div>'+
-    '<div class="field"><label>Годовая ставка</label><div class="field-input"><input type="text" class="v-rate" inputmode="decimal" value="10"><span class="suffix">% годовых</span></div><p class="error-hint" hidden></p></div>'+
+    '<div class="field"><label>Годовая ставка</label><div class="segmented small v-rate-mode"><button type="button" class="seg-btn active" data-value="1">Единая ставка</button><button type="button" class="seg-btn" data-value="2">По периодам</button></div><div class="v-rate-single" style="margin-top:8px"><div class="field-input"><input type="text" class="v-rate" inputmode="decimal" value="10"><span class="suffix">% годовых</span></div><p class="error-hint" hidden></p></div><div class="v-stages-box" hidden><div class="v-stages"></div><button type="button" class="btn btn-ghost btn-block v-add-stage">+ Добавить период</button></div></div>'+ 
     '<div class="field"><label>Режим начисления</label><div class="segmented small v-cap"><button type="button" class="seg-btn" data-value="1">Простые %</button><button type="button" class="seg-btn active" data-value="2">Ежемесячная</button><button type="button" class="seg-btn" data-value="3">Ежедневная</button></div></div>'+
     '<div class="field"><label>Ежемесячное пополнение</label><div class="field-input"><input type="text" class="v-topup" inputmode="decimal" value="5 000"><span class="suffix">₽ / мес.</span></div><p class="error-hint" hidden></p></div>';
   }
@@ -1203,6 +1252,7 @@
       var card = document.createElement("div");
       card.className = "card variant-card";
       card.innerHTML = htmlFn();
+      addStageRow("12", "12", card.querySelector(".v-stages"));
       listEl.appendChild(card);
       card.querySelector(".v-remove").addEventListener("click",function(){
         if(listEl.children.length <= MIN_VARIANTS) return;
@@ -1224,6 +1274,20 @@
     var a = c.querySelector(".seg-btn.active");
     return a ? a.dataset.value : null;
   }
+  function variantRates(card, months){
+    if(segIn(card,".v-rate-mode")==="1"){
+      var rate=parseField(card.querySelector(".v-rate"),{min:0,allowZero:true,label:"Ставка"});
+      return rate===null ? null : buildMonthlyRates(months,"1",rate,[]);
+    }
+    var segments=[],ok=true;
+    card.querySelectorAll(".v-stages .stage-row").forEach(function(row){
+      var sm=parseField(row.querySelector(".stage-months"),{min:1,allowZero:false,integer:true,label:"Срок этапа"});
+      var sr=parseField(row.querySelector(".stage-rate"),{min:0,allowZero:true,label:"Ставка этапа"});
+      if(sm===null||sr===null) ok=false; else segments.push({months:sm,rate:sr});
+    });
+    if(!ok) return null;
+    return buildMonthlyRates(months,"2",0,segments);
+  }
 
   /* ---- Compare loans ---- */
   var cmpLoan = initCompare("compare-loan-list","compare-loan-add",loanVariantHTML);
@@ -1242,12 +1306,12 @@
       var name = variantName(card, "Кредит №" + (i+1));
       var principal = parseField(card.querySelector(".v-amount"),{min:0,allowZero:false,label:"Сумма кредита"});
       var months = parseField(card.querySelector(".v-term"),{min:1,allowZero:false,integer:true,label:"Срок"});
-      var rate = parseField(card.querySelector(".v-rate"),{min:0,allowZero:true,label:"Ставка"});
       var oneTime = parseField(card.querySelector(".v-onetime"),{min:0,allowZero:true,label:"Разовая комиссия"});
       var monthly = parseField(card.querySelector(".v-monthly"),{min:0,allowZero:true,label:"Ежемесячная комиссия"});
-      if(principal===null||months===null||rate===null||oneTime===null||monthly===null){ ok=false; return; }
+      var rates = months===null ? null : variantRates(card,months);
+      if(principal===null||months===null||rates===null||oneTime===null||monthly===null){ ok=false; return; }
       var scheme = segIn(card,".v-scheme");
-      var m = calculateLoanMetrics(principal,months,buildMonthlyRates(months,"1",rate,[]),oneTime,monthly,scheme);
+      var m = calculateLoanMetrics(principal,months,rates,oneTime,monthly,scheme);
       offers.push({name:name,metrics:m,scheme:scheme});
     });
     if(!ok){ var fb=document.querySelector("#compare-loan-list input.invalid"); if(fb) fb.focus(); return; }
@@ -1308,11 +1372,11 @@
       var name = variantName(card, "Вклад №" + (i+1));
       var initial = parseField(card.querySelector(".v-initial"),{min:0,allowZero:true,label:"Начальная сумма"});
       var months = parseField(card.querySelector(".v-term"),{min:1,allowZero:false,integer:true,label:"Срок"});
-      var rate = parseField(card.querySelector(".v-rate"),{min:0,allowZero:true,label:"Ставка"});
       var topup = parseField(card.querySelector(".v-topup"),{min:0,allowZero:true,label:"Пополнение"});
-      if(initial===null||months===null||rate===null||topup===null){ ok=false; return; }
+      var rates = months===null ? null : variantRates(card,months);
+      if(initial===null||months===null||rates===null||topup===null){ ok=false; return; }
       var cap = segIn(card,".v-cap");
-      var m = calculateDepositMetrics(initial,months,topup,buildMonthlyRates(months,"1",rate,[]),cap);
+      var m = calculateDepositMetrics(initial,months,topup,rates,cap);
       offers.push({name:name,metrics:m});
     });
     if(!ok){ var fb=document.querySelector("#compare-deposit-list input.invalid"); if(fb) fb.focus(); return; }
